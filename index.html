@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungie Earn — Prototype</title>
+<style>
+:root{--purple:#5427c9;--deep:#21105f;--gold:#ffd44d;--bg:#f6f3ff;--ink:#201747;--muted:#716b87;--line:#e6defc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,var(--deep),#6634db);color:white;padding:22px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:25px;font-weight:900;letter-spacing:-.7px}.brand span{color:var(--gold)}.tag{font-size:12px;color:#e6ddff;margin-top:3px}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;font-size:14px}
+nav button{background:#ffffff18;color:white}nav button.active{background:white;color:var(--deep)}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.welcome h1{margin:0;font-size:25px}.muted{color:var(--muted);font-size:13px}
+.banner{background:linear-gradient(110deg,#3b1a9a,#7747eb);color:white;padding:24px;border-radius:22px;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:0 10px 30px #4d29a51c}.banner h2{font-size:clamp(23px,4vw,36px);margin:0 0 7px}.banner p{margin:0;color:#eee7ff}.banner .coin{font-size:58px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:17px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 5px 18px #3e20800a}.stat small{color:var(--muted);display:block}.stat strong{font-size:23px;display:block;margin-top:6px}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.panel h3{margin:0 0 13px}.task{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:14px 0}.task:first-of-type{border-top:0}.task strong{display:block}.task small{color:var(--muted)}.reward{font-weight:850;color:var(--purple);white-space:nowrap}.primary{background:var(--purple);color:white}.secondary{background:#eee8ff;color:var(--purple)}.gold{background:var(--gold);color:#29185f}.task button{min-width:94px}.notice{background:#fff8dc;border:1px solid #f2df91;color:#5d4b12;border-radius:13px;padding:12px;font-size:12px;line-height:1.5;margin-top:15px}.refbox{background:#f6f2ff;padding:12px;border-radius:12px;overflow-wrap:anywhere;font-size:13px}.hidden{display:none!important}.formrow{display:flex;gap:8px;margin-top:12px}.formrow input{min-width:0;flex:1}.input{width:100%;padding:12px;border:1px solid #d9d0f5;border-radius:11px;font:inherit;margin:7px 0 12px}.modal{max-width:420px;margin:35px auto}.foot{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.banner .coin{font-size:40px}.task{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">👑 Jungie <span>Earn</span></div><div class="tag">Your effort. Our reward. (Prototype)</div></div>
+ <nav><button class="active" onclick="showPage('dashboard',this)">Dashboard</button><button onclick="showPage('tasks',this)">Tasks</button><button onclick="showPage('wallet',this)">Earnings</button><button onclick="showPage('account',this)">Account</button></nav>
+</header>
+<main>
+<section id="auth" class="panel modal">
+ <h2>Welcome to Jungie Earn</h2><p class="muted">Create a free demo profile to explore the prototype.</p>
+ <label for="memberName">Display name</label><input id="memberName" class="input" maxlength="30" placeholder="Enter a display name">
+ <button class="primary" onclick="register()">Create free demo profile</button>
+ <p class="muted">No phone number, GCash details, or payment information needed.</p>
+</section>
+<section id="app" class="hidden">
+ <div class="welcome"><div><h1>Hello, <span id="helloName">Member</span>! 👋</h1><div class="muted">Explore sample tasks and see how the rewards dashboard works.</div></div><button class="secondary" onclick="resetDemo()">Reset demo</button></div>
+ <div class="banner"><div><h2>Welcome to Jungie Earn!</h2><p>Complete sample tasks • Track demo rewards • Explore the dashboard</p></div><div class="coin">✨</div></div>
+ <div class="grid">
+  <div class="stat"><small>Demo balance</small><strong id="balance">₱0.00</strong></div>
+  <div class="stat"><small>Completed sample tasks</small><strong id="completed">0</strong></div>
+  <div class="stat"><small>Pending rewards</small><strong>₱0.00</strong></div>
+  <div class="stat"><small>Account</small><strong style="font-size:17px">Demo</strong></div>
+ </div>
+ <div class="layout">
+  <section class="panel" id="taskPanel"><h3>⭐ Available sample tasks</h3><div id="taskList"></div></section>
+  <section class="panel"><h3>💳 Demo wallet</h3><p class="muted">Sample balance</p><h2 id="walletBalance" style="color:var(--purple)">₱0.00</h2><button class="gold" onclick="showPage('wallet')">View earnings</button><div class="notice"><b>Prototype only:</b> No real money is earned or paid. GCash withdrawals are not connected.</div></section>
+ </div>
+ <section class="panel hidden" id="walletPanel" style="margin-top:16px"><h3>My earnings</h3><p>Demo balance: <b id="walletBalance2">₱0.00</b></p><div id="history" class="muted">No sample tasks completed yet.</div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>GCash payout preview</h3><p class="muted">A real payout feature would need a verified business, a secure backend, and an approved payment arrangement.</p><button class="secondary" disabled>GCash withdrawal — not connected</button></section>
+ <section class="panel hidden" id="accountPanel" style="margin-top:16px"><h3>Account</h3><p>Display name: <b id="accountName"></b></p><p class="muted">This prototype stores demo progress in this browser only. Do not enter real personal or payment information.</p></section>
+</section>
+</main>
+<div class="foot">Jungie Earn • Prototype build 0.1 • Sample data only</div>
+<script>
+const tasks=[
+ {id:1,name:"Explore the task page",desc:"Open and review the sample task list.",reward:5},
+ {id:2,name:"Read the safety guide",desc:"Learn how legitimate rewards should work.",reward:10},
+ {id:3,name:"Review the wallet preview",desc:"Check the sample earnings section.",reward:5}
+];
+let member=localStorage.getItem("jungie_demo_name")||"";
+let done=JSON.parse(localStorage.getItem("jungie_demo_done")||"[]");
+function peso(n){return "₱"+n.toFixed(2)}
+function register(){let v=document.getElementById("memberName").value.trim();if(!v){alert("Please enter a display name.");return}member=v;localStorage.setItem("jungie_demo_name",member);render()}
+function render(){document.getElementById("auth").classList.toggle("hidden",!!member);document.getElementById("app").classList.toggle("hidden",!member);if(!member)return;document.getElementById("helloName").textContent=member;document.getElementById("accountName").textContent=member;let total=tasks.filter(t=>done.includes(t.id)).reduce((s,t)=>s+t.reward,0);document.getElementById("balance").textContent=peso(total);document.getElementById("walletBalance").textContent=peso(total);document.getElementById("walletBalance2").textContent=peso(total);document.getElementById("completed").textContent=done.length;document.getElementById("taskList").innerHTML=tasks.map(t=>`<div class="task"><div><strong>${t.name}</strong><small>${t.desc}</small></div><span class="reward">+ ${peso(t.reward)}</span><button class="${done.includes(t.id)?"secondary":"primary"}" ${done.includes(t.id)?"disabled":""} onclick="completeTask(${t.id})">${done.includes(t.id)?"Completed":"Try demo"}</button></div>`).join("");document.getElementById("history").innerHTML=done.length?done.map(id=>{let t=tasks.find(x=>x.id===id);return `<p>✓ ${t.name} — ${peso(t.reward)} <span class="muted">(demo)</span></p>`}).join(""):"No sample tasks completed yet."}
+function completeTask(id){if(done.includes(id))return;done.push(id);localStorage.setItem("jungie_demo_done",JSON.stringify(done));render();alert("Sample task marked complete. This is demo credit only, not real money.")}
+function showPage(page,btn){["taskPanel","walletPanel","accountPanel"].forEach(id=>document.getElementById(id).classList.add("hidden"));if(page==="tasks")document.getElementById("taskPanel").classList.remove("hidden");if(page==="wallet")document.getElementById("walletPanel").classList.remove("hidden");if(page==="account")document.getElementById("accountPanel").classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active")}
+function resetDemo(){if(confirm("Clear this browser's Jungie Earn demo profile and progress?")){localStorage.removeItem("jungie_demo_name");localStorage.removeItem("jungie_demo_done");member="";done=[];render()}}
+render();
+</script>
+</body></html>
